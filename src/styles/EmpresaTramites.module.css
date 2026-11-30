@@ -110,6 +110,7 @@
 .tramName { font-weight: 600; font-size: 13px; }
 .tramFolio { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 1px; }
 .clientName { font-weight: 500; }
+.clientSub { margin-top: 3px; color: var(--muted-2); font-size: 11px; }
 .empresaCell { display: inline-flex; align-items: center; gap: 8px; }
 .empresaAvatar {
   width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--c3));

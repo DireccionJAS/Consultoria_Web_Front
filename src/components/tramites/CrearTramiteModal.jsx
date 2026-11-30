@@ -54,6 +54,9 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
 
   const [selectedUser, setSelectedUser] = useState(null);
   const [selectedService, setSelectedService] = useState(null);
+  const [tipoRegistro, setTipoRegistro] = useState('individual');
+  const [nombreGrupo, setNombreGrupo] = useState('');
+  const [familiares, setFamiliares] = useState([]);
 
   const [openCliente, setOpenCliente] = useState(false);
   const [openServicio, setOpenServicio] = useState(false);
@@ -142,6 +145,9 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
   const resetForm = () => {
     setSelectedUser(null);
     setSelectedService(null);
+    setTipoRegistro('individual');
+    setNombreGrupo('');
+    setFamiliares([]);
     setPagoInicial(0);
     setCostoTotal(0);
     setBuscarCliente('');
@@ -179,6 +185,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
 
   const pickCliente = (user) => {
     setSelectedUser(user);
+    setNombreGrupo(`Familiares de ${user.name}`);
     setIdEmpresa(null);
     setOpenCliente(false);
     setBuscarCliente('');
@@ -200,6 +207,12 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
     if (!selectedService) next.idTransact = 'Selecciona un servicio';
     if (!pagoInicial || pagoInicial <= 0) next.paid = 'Ingresa un pago inicial válido';
     if (!costoTotal || costoTotal <= 0) next.paidAll = 'Ingresa un costo total válido';
+    if (tipoRegistro === 'familiar') {
+      if (!nombreGrupo.trim()) next.nombreGrupo = 'Escribe un nombre para el trámite familiar';
+      if (!familiares.length || familiares.some((nombre) => !nombre.trim())) {
+        next.familiares = 'Agrega al menos un familiar e indica su nombre';
+      }
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -220,6 +233,8 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
         // El pago inicial es un adelanto: si quedara en false, al editar el
         // trámite ActualizarTramiteModal ofrece guardarlo como $0.
         advance: pagoInicial > 0,
+        personName: tipoRegistro === 'familiar' ? nombreGrupo.trim() : null,
+        familyMembers: tipoRegistro === 'familiar' ? familiares.map((nombre) => nombre.trim()) : [],
       });
       // El backend responde 200 con success:false (no un error HTTP) cuando
       // el guardado falla internamente — sin este check el modal mostraba
@@ -232,7 +247,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
 
       Swal.fire({
         icon: 'success',
-        title: 'Trámite registrado y correo enviado',
+        title: tipoRegistro === 'familiar' ? 'Trámite familiar registrado y correo enviado' : 'Trámite registrado y correo enviado',
         showConfirmButton: false,
         timer: 2500,
         timerProgressBar: true,
@@ -353,6 +368,37 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
             {errors.idUser && <div className={styles.fieldMsg}>{errors.idUser}</div>}
           </div>
 
+          <div className={styles.tipoRegistro} role="group" aria-label="Tipo de trámite">
+            <button type="button" className={tipoRegistro === 'individual' ? styles.tipoActivo : ''} onClick={() => { setTipoRegistro('individual'); setErrors((prev) => ({ ...prev, familiares: undefined, nombreGrupo: undefined })); }}>Individual</button>
+            <button type="button" className={tipoRegistro === 'familiar' ? styles.tipoActivo : ''} onClick={() => setTipoRegistro('familiar')}>Familiar</button>
+          </div>
+
+          {tipoRegistro === 'familiar' && (
+            <>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel}>Nombre del grupo familiar <span className={styles.req}>*</span></label>
+                <input className={styles.groupInput} value={nombreGrupo} onChange={(e) => { setNombreGrupo(e.target.value); setErrors((prev) => ({ ...prev, nombreGrupo: undefined })); }} placeholder="Familiares de Dahiana Ayala" />
+                {errors.nombreGrupo && <div className={styles.fieldMsg}>{errors.nombreGrupo}</div>}
+              </div>
+              <div className={styles.familyList}>
+                <div className={styles.familyHeading}>
+                  <label className={styles.fieldLabel}>Familiares <span className={styles.req}>*</span></label>
+                  <span className={styles.familyCount}>{familiares.length + (selectedUser ? 1 : 0)} personas</span>
+                </div>
+                {selectedUser && <div className={styles.familyTitular}><span className={styles.familyAvatar}>{getInitials(selectedUser.name)}</span><span>{selectedUser.name}<small>Titular</small></span></div>}
+                {familiares.map((nombre, index) => (
+                  <div className={styles.familyRow} key={index}>
+                    <span className={styles.familyAvatar}>{index + 1}</span>
+                    <input className={styles.groupInput} value={nombre} onChange={(e) => { setFamiliares((prev) => prev.map((item, i) => i === index ? e.target.value : item)); setErrors((prev) => ({ ...prev, familiares: undefined })); }} placeholder={`Nombre completo del familiar ${index + 1}`} aria-label={`Nombre del familiar ${index + 1}`} />
+                    <button type="button" className={styles.removeFamily} onClick={() => setFamiliares((prev) => prev.filter((_, i) => i !== index))} aria-label={`Quitar familiar ${index + 1}`}>×</button>
+                  </div>
+                ))}
+                <button type="button" className={styles.addFamily} onClick={() => setFamiliares((prev) => [...prev, ''])}>＋ Agregar familiar</button>
+                {errors.familiares && <div className={styles.fieldMsg}>{errors.familiares}</div>}
+              </div>
+            </>
+          )}
+
           {/* Empresa */}
           <div className={styles.field}>
             <label className={styles.fieldLabel}>Empresa</label>
@@ -463,7 +509,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
           {/* Montos */}
           <div className={styles.amountGrid}>
             <div className={styles.field} style={{ marginBottom: 0 }}>
-              <label className={styles.fieldLabel}>Pago inicial <span className={styles.req}>*</span></label>
+              <label className={styles.fieldLabel}>{tipoRegistro === 'familiar' ? 'Pago inicial familiar' : 'Pago inicial'} <span className={styles.req}>*</span></label>
               <div className={`${styles.moneyWrap} ${errors.paid ? styles.error : ''}`}>
                 <span className={styles.moneyPrefix}>$</span>
                 <input
@@ -480,7 +526,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
               {errors.paid && <div className={styles.fieldMsg}>{errors.paid}</div>}
             </div>
             <div className={styles.field} style={{ marginBottom: 0 }}>
-              <label className={styles.fieldLabel}>Costo total <span className={styles.req}>*</span></label>
+              <label className={styles.fieldLabel}>{tipoRegistro === 'familiar' ? 'Costo total familiar' : 'Costo total'} <span className={styles.req}>*</span></label>
               <div className={`${styles.moneyWrap} ${errors.paidAll ? styles.error : ''}`}>
                 <span className={styles.moneyPrefix}>$</span>
                 <input
@@ -501,7 +547,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
           {/* Resumen en vivo */}
           <div className={styles.summary}>
             <div className={styles.summaryRow}>
-              <span className={styles.lbl}>Pago inicial</span>
+              <span className={styles.lbl}>{tipoRegistro === 'familiar' ? 'Pago inicial de la familia' : 'Pago inicial'}</span>
               <span className={styles.val}>{formatMoney(pagoInicial)}</span>
             </div>
             <div className={styles.summaryRow}>
@@ -509,7 +555,7 @@ export default function CrearTramiteModal({ show, onHide, scope = 'empresa', onC
               <span className={styles.val}>{formatMoney(saldoRestante)}</span>
             </div>
             <div className={`${styles.summaryRow} ${styles.total}`}>
-              <span className={styles.lbl}>Costo total del trámite</span>
+              <span className={styles.lbl}>{tipoRegistro === 'familiar' ? nombreGrupo || 'Costo total familiar' : 'Costo total del trámite'}</span>
               <span className={styles.val}>{formatMoney(costoTotal)}</span>
             </div>
           </div>

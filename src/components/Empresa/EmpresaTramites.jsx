@@ -321,7 +321,10 @@ export default function EmpresaTramites() {
                             </div>
                           </div>
                         </td>
-                        <td><span className={styles.clientName}>{cliente.user?.name}</span></td>
+                        <td>
+                          <span className={styles.clientName}>{cliente.user?.name}</span>
+                          {cliente.personName && <div className={styles.clientSub}>{cliente.personName}</div>}
+                        </td>
                         <td><a className={styles.cellMono} href={`tel:${cliente.user?.phone}`}>{cliente.user?.phone}</a></td>
                         <td><a className={styles.cellEmail} href={`mailto:${cliente.user?.email}`}>{cliente.user?.email}</a></td>
                         <td>
