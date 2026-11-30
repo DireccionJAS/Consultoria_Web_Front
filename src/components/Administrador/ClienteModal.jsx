@@ -4,6 +4,11 @@ import Swal from 'sweetalert2';
 import { RegistrarCliente as registrarClienteAPI, actualizar as actualizarClienteAPI, getEmpresas } from './../../api/api.js';
 import { isEducationalEmail, EDU_EMAIL_MESSAGE } from './../../utils/emailValidation.js';
 import styles from './../../styles/ClienteModal.module.css';
+import logoJas from './../../assets/empresas/logo-jas.png';
+import logoCmg from './../../assets/empresas/logo-cmg.png';
+import logoHenko from './../../assets/empresas/logo-henko.png';
+
+const LOGOS_EMPRESA = { JAS: logoJas, CMG: logoCmg, HENKO: logoHenko };
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -124,6 +129,12 @@ function EmpresaDropdown({ value, onChange, empresas }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const empresa = empresas.find((e) => e.idEmpresa === value) || null;
+  const LogoEmpresa = ({ item }) => {
+    const logo = LOGOS_EMPRESA[item?.code];
+    return logo
+      ? <img className={styles.empresaLogo} src={logo} alt="" />
+      : <span className={styles.empresaAvatar}>{item ? item.code.slice(0, 3) : '—'}</span>;
+  };
 
   useEffect(() => {
     const handleOutside = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
@@ -134,7 +145,7 @@ function EmpresaDropdown({ value, onChange, empresas }) {
   return (
     <div className={styles.statusDd} ref={ref}>
       <div className={styles.empresaCell} style={{ cursor: 'pointer' }} onClick={() => setOpen((o) => !o)}>
-        <span className={styles.empresaAvatar}>{empresa ? empresa.code.slice(0, 3) : '—'}</span>
+        <LogoEmpresa item={empresa} />
         <span className={styles.empresaCode}>{empresa ? empresa.name : 'Selecciona una empresa'}</span>
         <IconChevronDown />
       </div>
@@ -150,7 +161,8 @@ function EmpresaDropdown({ value, onChange, empresas }) {
               className={`${styles.statusOpt} ${value === e.idEmpresa ? styles.sel : ''}`}
               onClick={() => { onChange(e.idEmpresa); setOpen(false); }}
             >
-              {e.name} ({e.code})
+              <LogoEmpresa item={e} />
+              <span>{e.name} ({e.code})</span>
               {value === e.idEmpresa && <span className={styles.check}><IconCheck /></span>}
             </div>
           ))}
