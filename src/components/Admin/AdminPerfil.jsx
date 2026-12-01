@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
 import Swal from 'sweetalert2';
 import AdminSidebar from './AdminSidebar.jsx';
-import { clientePorId, actualizarContra } from './../../api/api.js';
+import { clientePorId, actualizarContra, obtenerEstadoGoogleCalendar, iniciarConexionGoogleCalendar, desconectarGoogleCalendar } from './../../api/api.js';
 import styles from './../../styles/AdminPerfil.module.css';
 import HeaderLogoutButton from './../common/HeaderLogoutButton.jsx';
 
@@ -47,6 +47,7 @@ const REQS = [
 
 export default function AdminPerfil() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [usuario, setUsuario] = useState(null);
   const [datos, setDatos] = useState(null);
 
@@ -55,6 +56,9 @@ export default function AdminPerfil() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  const [calendarConnected, setCalendarConnected] = useState(false);
+  const [calendarEmail, setCalendarEmail] = useState('');
+  const [calendarLoading, setCalendarLoading] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -85,7 +89,65 @@ export default function AdminPerfil() {
       }
     };
     fetchUsuario();
+    refreshGoogleCalendarStatus();
   }, [usuario]);
+
+
+  useEffect(() => {
+    const result = searchParams.get('googleCalendar');
+    if (!result) return;
+    if (result === 'connected') {
+      Swal.fire({ icon: 'success', title: 'Google Calendar conectado', text: 'Tus citas asignadas aparecerán automáticamente con un aviso 2 horas antes.' });
+      refreshGoogleCalendarStatus();
+    } else {
+      Swal.fire({ icon: 'error', title: 'No se pudo conectar', text: 'Vuelve a intentarlo y revisa los permisos de Google Calendar.' });
+    }
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('googleCalendar');
+    setSearchParams(nextParams, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  const refreshGoogleCalendarStatus = async () => {
+    try {
+      const result = await obtenerEstadoGoogleCalendar();
+      setCalendarConnected(!!result?.response?.connected);
+      setCalendarEmail(result?.response?.googleEmail || '');
+    } catch (error) {
+      console.error('No se pudo obtener el estado de Google Calendar', error);
+    }
+  };
+
+  const handleConnectGoogleCalendar = async () => {
+    setCalendarLoading(true);
+    try {
+      const result = await iniciarConexionGoogleCalendar();
+      if (!result?.success || !result.response?.authorizationUrl) throw new Error(result?.message || 'No se pudo iniciar la conexión');
+      window.location.assign(result.response.authorizationUrl);
+    } catch (error) {
+      Swal.fire({ icon: 'error', title: 'No se pudo iniciar la conexión', text: error.response?.data?.message || error.message || 'Intenta de nuevo más tarde.' });
+      setCalendarLoading(false);
+    }
+  };
+
+  const handleDisconnectGoogleCalendar = async () => {
+    const confirmation = await Swal.fire({
+      icon: 'warning', title: '¿Desconectar Google Calendar?',
+      text: 'Se quitarán de tu calendario los eventos que administra Consultoría JAS.',
+      showCancelButton: true, confirmButtonText: 'Desconectar', cancelButtonText: 'Cancelar',
+    });
+    if (!confirmation.isConfirmed) return;
+    setCalendarLoading(true);
+    try {
+      await desconectarGoogleCalendar();
+      setCalendarConnected(false);
+      setCalendarEmail('');
+      Swal.fire({ icon: 'success', title: 'Google Calendar desconectado', timer: 1800, showConfirmButton: false });
+    } catch (error) {
+      Swal.fire({ icon: 'error', title: 'No se pudo desconectar', text: error.response?.data?.message || 'Intenta de nuevo.' });
+    } finally {
+      setCalendarLoading(false);
+    }
+  };
 
   const handleNavigate = (key) => { console.log('Navegar a sección de sidebar:', key); };
 
@@ -191,6 +253,27 @@ export default function AdminPerfil() {
             </div>
           </div>
 
+          <section className={styles.section}>
+            <div className={styles.secHead}>
+              <div className={`${styles.secIcon} ${styles.amber}`}><IconClock size={18} /></div>
+              <div><div className={styles.secTitle}>Recordatorios de citas</div><div className={styles.secSub}>Conecta tu calendario para recibir avisos cerca de cada cita</div></div>
+            </div>
+            <div className={styles.secBody}>
+              <p style={{ margin: '0 0 14px', color: 'var(--muted)', lineHeight: 1.6 }}>
+                Recibirás un correo un día antes. En Google Calendar tendrás un aviso por correo dos horas antes de cada cita que tengas asignada.
+              </p>
+              {calendarConnected ? (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+                  <span style={{ color: 'var(--green)', fontWeight: 600 }}>Conectado · {calendarEmail}</span>
+                  <button type="button" className={styles.btn} onClick={handleDisconnectGoogleCalendar} disabled={calendarLoading}>Desconectar</button>
+                </div>
+              ) : (
+                <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={handleConnectGoogleCalendar} disabled={calendarLoading}>
+                  {calendarLoading ? 'Conectando…' : 'Conectar Google Calendar'}
+                </button>
+              )}
+            </div>
+          </section>
           <form className={styles.section} onSubmit={handleActualizarContra}>
             <div className={styles.secHead}>
               <div className={`${styles.secIcon} ${styles.amber}`}><IconLock size={18} /></div>

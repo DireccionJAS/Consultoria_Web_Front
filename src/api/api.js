@@ -36,6 +36,20 @@ export const loginWithGoogle = async (accessToken) => {
   }
 };
 
+export const obtenerEstadoGoogleCalendar = async () => {
+  const response = await apiClient.get(`/google-calendar/status`);
+  return response.data;
+};
+
+export const iniciarConexionGoogleCalendar = async () => {
+  const response = await apiClient.get(`/google-calendar/connect`);
+  return response.data;
+};
+
+export const desconectarGoogleCalendar = async () => {
+  const response = await apiClient.delete(`/google-calendar/disconnect`);
+  return response.data;
+};
 export const completeGoogleSignup = async (accessToken, phone) => {
   try {
     const response = await apiClient.post(`/auth/google/complete`, { accessToken, phone });
