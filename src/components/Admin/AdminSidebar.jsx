@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { logoutAndNavigate } from '../../api/session.js';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
+import { clientePorId } from '../../api/api.js';
 import styles from './../../styles/AdminSidebar.module.css';
 import logo from './../../img/logo_letras_negras.png';
 
@@ -27,13 +29,50 @@ function NavItem({ icon, label, active, badge, onClick }) {
 
 export default function AdminSidebar({
   active = 'dashboard',
-  userName = 'Admin',
+  userName,
   tramitesCount = null,
   clientesCount = null,
   onNavigate,
 }) {
   const navigate = useNavigate();
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+  const [nombreDeLaCuenta, setNombreDeLaCuenta] = useState('');
+
+  useEffect(() => {
+    if (userName?.trim()) {
+      setNombreDeLaCuenta('');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setNombreDeLaCuenta('');
+      return;
+    }
+
+    let cancelado = false;
+    try {
+      const decoded = jwtDecode(token);
+      if (decoded.role !== 'ADMIN' || !decoded.idUser) {
+        setNombreDeLaCuenta('');
+        return;
+      }
+
+      clientePorId(decoded.idUser)
+        .then((response) => {
+          const nombre = response?.response?.user?.name?.trim();
+          if (!cancelado && response?.success && nombre) setNombreDeLaCuenta(nombre);
+        })
+        .catch((error) => console.error('Error al obtener el nombre del administrador:', error));
+    } catch (error) {
+      console.error('No se pudo leer la sesión del administrador:', error);
+      setNombreDeLaCuenta('');
+    }
+
+    return () => { cancelado = true; };
+  }, [userName]);
+
+  const nombreMostrado = userName?.trim() || nombreDeLaCuenta || 'Admin';
 
   const initials = (name) => {
     const parts = name.trim().split(/\s+/);
@@ -79,9 +118,9 @@ export default function AdminSidebar({
       <NavItem icon={<LogoutIcon />} label="Cerrar Sesión" onClick={handleLogout} />
 
       <div className={styles.sbUser}>
-        <div className={styles.sbAvatar}>{initials(userName)}</div>
+        <div className={styles.sbAvatar}>{initials(nombreMostrado)}</div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className={styles.sbUserName}>{userName}</div>
+          <div className={styles.sbUserName}>{nombreMostrado}</div>
           <div className={styles.sbUserRole}>Admin</div>
         </div>
       </div>
