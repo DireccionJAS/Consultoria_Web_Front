@@ -170,11 +170,14 @@ export default function ActualizarTramite({ show, onHide, onClienteRegistrado, c
             if (!res?.success) {
                 throw new Error(res?.message || 'No se pudo actualizar el trámite.');
             }
-            await envioCorreoActualizacion(cliente?.user?.email,cliente?.user?.name,cliente?.transact?.name);
+            const cambioEstatus = Number(data.status ?? cliente?.status ?? 1) !== Number(cliente?.status ?? 1);
+            if (!cambioEstatus) {
+                await envioCorreoActualizacion(cliente?.user?.email,cliente?.user?.name,cliente?.transact?.name);
+            }
 
             Swal.fire({
                 icon: 'success',
-                title: 'Datos guardados y correo enviado',
+                title: cambioEstatus ? 'Datos guardados' : 'Datos guardados y correo enviado',
                 showConfirmButton: false,
                 timer: 2500,
                 timerProgressBar: true,

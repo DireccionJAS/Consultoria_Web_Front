@@ -220,9 +220,12 @@ export default function ActualizarTramiteModal({ show, onHide, onClienteRegistra
       if (!res?.success) {
         throw new Error(res?.message || 'No se pudo actualizar el trámite.');
       }
-      await envioCorreoActualizacion(cliente?.user?.email, cliente?.user?.name, cliente?.transact?.name);
+      const cambioEstatus = Number(form.status ?? cliente?.status ?? 1) !== Number(cliente?.status ?? 1);
+      if (!cambioEstatus) {
+        await envioCorreoActualizacion(cliente?.user?.email, cliente?.user?.name, cliente?.transact?.name);
+      }
 
-      Swal.fire({ icon: 'success', title: 'Datos guardados y correo enviado', showConfirmButton: false, timer: 2500, timerProgressBar: true });
+      Swal.fire({ icon: 'success', title: cambioEstatus ? 'Datos guardados' : 'Datos guardados y correo enviado', showConfirmButton: false, timer: 2500, timerProgressBar: true });
 
       if (typeof onClienteRegistrado === 'function') onClienteRegistrado();
       onHide();
@@ -622,7 +625,7 @@ export default function ActualizarTramiteModal({ show, onHide, onClienteRegistra
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6" /></svg>
             </div>
             <div className={styles.emailNoticeText}>
-              Al guardar, <strong>{cliente?.user?.name || 'el cliente'}</strong> recibirá un correo con la actualización de su trámite (cambios de estado, citas y montos).
+              Los cambios de citas y montos pueden enviar correo a <strong>{cliente?.user?.name || 'el cliente'}</strong>. Los cambios de estatus no generan correo.
             </div>
           </div>
         </div>
