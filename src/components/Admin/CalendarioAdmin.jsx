@@ -4,7 +4,7 @@ import { jwtDecode } from 'jwt-decode';
 import Swal from 'sweetalert2';
 import { Spinner } from 'react-bootstrap';
 import Navbar from '../NavbarAdmin.jsx';
-import { trasaccionesCalendarioAdmin, listarEncargados, actualizarTC } from './../../api/api.js';
+import { trasacciones, listarEncargados, actualizarTC } from './../../api/api.js';
 import '../../styles/CalendarioAdminJAS.css';
 
 const DOW = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -190,7 +190,7 @@ export default function CalendarioAdmin() {
   const fetchServices = async () => {
     try {
       setCargando(true);
-      const response = await trasaccionesCalendarioAdmin();
+      const response = await trasacciones();
       setDatos(response.success && Array.isArray(response.response.transactProgresses) ? response.response.transactProgresses : []);
     } catch (error) {
       console.error('Error al obtener las citas', error);

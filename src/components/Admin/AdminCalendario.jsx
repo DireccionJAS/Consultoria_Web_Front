@@ -4,7 +4,7 @@ import { jwtDecode } from 'jwt-decode';
 import Swal from 'sweetalert2';
 import { hoyISO, fechaCitaYaPaso, MENSAJE_FECHA_PASADA } from './../../utils/fechaCita.js';
 import AdminSidebar from './AdminSidebar.jsx';
-import { trasacciones, listarEncargados, actualizarTC, getHorarios, getAsesorias, crearAsesoria, getAllCitas, eliminarCita } from './../../api/api.js';
+import { trasaccionesCalendarioAdmin, listarEncargados, actualizarTC, getHorarios, getAsesorias, crearAsesoria, getAllCitas, eliminarCita } from './../../api/api.js';
 import styles from './../../styles/AdminCalendario.module.css';
 import HeaderLogoutButton from './../common/HeaderLogoutButton.jsx';
 
@@ -356,7 +356,7 @@ export default function AdminCalendario() {
   const fetchServices = async () => {
     try {
       setCargando(true);
-      const response = await trasacciones();
+      const response = await trasaccionesCalendarioAdmin();
       setDatos(response.success && Array.isArray(response.response.transactProgresses) ? response.response.transactProgresses : []);
     } catch (error) {
       console.error('Error al obtener las citas', error);
