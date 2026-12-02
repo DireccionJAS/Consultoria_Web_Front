@@ -652,6 +652,11 @@ export const trasacciones = async () => {
   }
 };
 
+export const trasaccionesCalendarioAdmin = async () => {
+  const response = await apiClient.get(`/progress/admin-calendar`);
+  return response.data;
+};
+
 export const trasaccionesPorCliente = async () => {
   try {
     const response = await apiClient.get(`/progress/transactWithDataUser`)
