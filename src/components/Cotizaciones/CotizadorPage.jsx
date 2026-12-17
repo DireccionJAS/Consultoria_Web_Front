@@ -26,7 +26,6 @@ export default function CotizadorPage({ mode = 'public' }) {
   const [tarifasConfiguradas, setTarifasConfiguradas] = useState(() => new Set());
   const [promociones, setPromociones] = useState([]);
   const [lines, setLines] = useState([{ id: crypto.randomUUID(), idTransact: '', personas: 1 }]);
-  const [clientName, setClientName] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -138,7 +137,6 @@ export default function CotizadorPage({ mode = 'public' }) {
   };
 
   const emailBody = [
-    `Presupuesto para: ${clientName || 'Solicitante'}`,
     ...quote.filter((item) => item.service).flatMap((item) => [
       `${item.service.name}: ${item.quantity} × ${currency.format(item.servicePrice)}; descuento ${currency.format(item.serviceDiscount)}; subtotal ${currency.format(item.serviceTotal)}`,
       ...(item.arancelPrice > 0 ? [`Arancel ${item.service.name}: ${item.arancelPeople} × ${currency.format(item.arancelPrice)} = ${currency.format(item.arancelTotal)}`] : []),
@@ -178,7 +176,6 @@ export default function CotizadorPage({ mode = 'public' }) {
             {(manage || hasConfiguredPublicTarifas) && <div className={styles.quoteLayout}>
               <section className={styles.card}>
                 <h2>Servicios incluidos</h2>
-                <label className={styles.clientName}>Nombre del solicitante<input value={clientName} onChange={(event) => setClientName(event.target.value)} placeholder="Nombre completo" /></label>
                 {lines.map((line, index) => {
                   const service = serviceById.get(Number(line.idTransact));
                   const tarifa = service ? (tariffById.get(Number(service.idTransact)) || emptyTarifa(service)) : null;
@@ -207,7 +204,7 @@ export default function CotizadorPage({ mode = 'public' }) {
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
               <header><img src={logo} alt="" /><strong>CONSULTORÍA JAS<br />PRESUPUESTO</strong><address>Plaza Taxco, Juan Ruiz de Alarcón 9<br />Local 136 y 137, Barrio de la Veracruz<br />Taxco de Alarcón, Gro.<br />T. 777-219-3613</address></header>
-              <h1>Presupuesto</h1><p className={styles.printClient}>Solicitante: {clientName || '—'} · Fecha de emisión: {new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())}</p>
+              <h1>Presupuesto</h1><p className={styles.printClient}>Fecha de emisión: {new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())}</p>
               <table><thead><tr><th>Descripción</th><th>Cantidad</th><th>Precio x Solicitante</th><th>Total</th></tr></thead><tbody>{quote.filter((item) => item.service).map((item) => <FragmentRows key={item.line.id} item={item} />)}</tbody><tfoot><tr><td colSpan="3">Total general</td><td>{currency.format(total)}</td></tr></tfoot></table>
               <section className={styles.printConditions}><h2>Condiciones de pago</h2><p>• <b>Pago inicial:</b> $500 MXN por solicitante.</p><p>• <b>Pago de arancel:</b> se paga directamente por el solicitante.</p><p>• <b>Pago de honorarios:</b> se liquida al enviar las citas confirmadas.</p></section>
               <section className={styles.printSignature}><p>Atentamente</p><div><img src={firma} alt="Firma administrativa" /></div><p>Firma administrativa</p><p>Consultoría JAS</p></section>
@@ -251,7 +248,6 @@ export default function CotizadorPage({ mode = 'public' }) {
             {hasConfiguredPublicTarifas && <div className={styles.quoteLayout}>
               <section className={styles.card}>
                 <h2>Servicios incluidos</h2>
-                <label className={styles.clientName}>Nombre del solicitante<input value={clientName} onChange={(event) => setClientName(event.target.value)} placeholder="Nombre completo" /></label>
                 {lines.map((line, index) => {
                   const service = serviceById.get(Number(line.idTransact));
                   const tarifa = service ? (tariffById.get(Number(service.idTransact)) || emptyTarifa(service)) : null;
@@ -280,7 +276,7 @@ export default function CotizadorPage({ mode = 'public' }) {
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
               <header><img src={logo} alt="" /><strong>CONSULTORÍA JAS<br />PRESUPUESTO</strong><address>Plaza Taxco, Juan Ruiz de Alarcón 9<br />Local 136 y 137, Barrio de la Veracruz<br />Taxco de Alarcón, Gro.<br />T. 777-219-3613</address></header>
-              <h1>Presupuesto</h1><p className={styles.printClient}>Solicitante: {clientName || '—'} · Fecha de emisión: {new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())}</p>
+              <h1>Presupuesto</h1><p className={styles.printClient}>Fecha de emisión: {new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())}</p>
               <table><thead><tr><th>Descripción</th><th>Cantidad</th><th>Precio x Solicitante</th><th>Total</th></tr></thead><tbody>{quote.filter((item) => item.service).map((item) => <FragmentRows key={item.line.id} item={item} />)}</tbody><tfoot><tr><td colSpan="3">Total general</td><td>{currency.format(total)}</td></tr></tfoot></table>
               <section className={styles.printConditions}><h2>Condiciones de pago</h2><p>• <b>Pago inicial:</b> $500 MXN por solicitante.</p><p>• <b>Pago de arancel:</b> se paga directamente por el solicitante.</p><p>• <b>Pago de honorarios:</b> se liquida al enviar las citas confirmadas.</p></section>
               <section className={styles.printSignature}><p>Atentamente</p><div><img src={firma} alt="Firma administrativa" /></div><p>Firma administrativa</p><p>Consultoría JAS</p></section>
