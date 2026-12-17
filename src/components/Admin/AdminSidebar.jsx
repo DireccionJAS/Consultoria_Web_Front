@@ -87,6 +87,7 @@ export default function AdminSidebar({
     if (key === 'formularios') navigate('/FormulariosAdmin');
     if (key === 'pagos') navigate('/PagosAdmin');
     if (key === 'calendario') navigate('/CalendarioAdmin');
+    if (key === 'cotizador') navigate('/AdminCotizador');
     if (key === 'perfil') navigate('/PerfilAdmin');
   };
 
@@ -112,6 +113,7 @@ export default function AdminSidebar({
       <NavItem icon={<FormulariosIcon />} label="Formularios" active={active === 'formularios'} onClick={() => go('formularios')} />
       <NavItem icon={<PagosIcon />} label="Pagos" active={active === 'pagos'} onClick={() => go('pagos')} />
       <NavItem icon={<CalendarioIcon />} label="Calendario" active={active === 'calendario'} onClick={() => go('calendario')} />
+      <NavItem icon={<PagosIcon />} label="Cotizaciones" active={active === 'cotizador'} onClick={() => go('cotizador')} />
 
       <div className={styles.sbSection}>Sistema</div>
       <NavItem icon={<PerfilIcon />} label="Mi Perfil" active={active === 'perfil'} onClick={() => go('perfil')} />

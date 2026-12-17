@@ -18,6 +18,7 @@ const EmpresaPagos = lazy(() => import("./components/Empresa/EmpresaPagos.jsx"))
 const EmpresaCalendario = lazy(() => import("./components/Empresa/EmpresaCalendario.jsx"));
 const EmpresaHorarios = lazy(() => import("./components/Empresa/EmpresaHorarios.jsx"));
 const EmpresaServicios = lazy(() => import("./components/Empresa/EmpresaServicios.jsx"));
+const CotizadorPage = lazy(() => import("./components/Cotizaciones/CotizadorPage.jsx"));
 const EmpresaAdmins = lazy(() => import("./components/Empresa/EmpresaAdmins.jsx"));
 const EmpresaPaginaPublica = lazy(() => import("./components/Empresa/EmpresaPaginaPublica.jsx"));
 const EmpresaPracticas = lazy(() => import("./components/Empresa/EmpresaPracticas.jsx"));
@@ -76,6 +77,7 @@ function App() {
         <Route path="/Login" element={<Home />} />
         <Route path="/" element={<Page0 />} />
         <Route path="/Servicios" element={<ServiciosPage />} />
+        <Route path="/Cotizar" element={<CotizadorPage />} />
         <Route path="/test" element={<PruebaPago />} />
         <Route path="/Signin" element={<Signin />} />
         <Route path="/practicas" element={<Practicas />} />
@@ -126,6 +128,11 @@ function App() {
             <EmpresaServicios />
           </ProtectedRoute>
         } />
+        <Route path="/EmpresaCotizador" element={
+          <ProtectedRoute allowedRoles={["EMPRESA"]}>
+            <CotizadorPage mode="manage" />
+          </ProtectedRoute>
+        } />
         <Route path="/EmpresaAdmins" element={
           <ProtectedRoute allowedRoles={["EMPRESA"]}>
             <EmpresaAdmins />
@@ -164,6 +171,11 @@ function App() {
         <Route path="/ServiciosAdmin" element={
           <ProtectedRoute allowedRoles={["ADMIN"]}>
             <AdministradorServicios />
+          </ProtectedRoute>
+        } />
+        <Route path="/AdminCotizador" element={
+          <ProtectedRoute allowedRoles={["ADMIN"]}>
+            <CotizadorPage mode="manage" />
           </ProtectedRoute>
         } />
         <Route path="/Perfil" element={

@@ -979,6 +979,16 @@ export const getPaginaPublicaConfig = async () => {
   }
 };
 
+export const getCotizadorConfig = async () => {
+  const response = await apiClient.get('/pagina-publica/cotizador');
+  return response.data;
+};
+
+export const actualizarCotizadorConfig = async (config) => {
+  const response = await apiClient.put('/pagina-publica/cotizador', config);
+  return response.data;
+};
+
 export const actualizarPaginaPublicaConfig = async (config) => {
   try {
     const response = await apiClient.put(`/pagina-publica`, config);

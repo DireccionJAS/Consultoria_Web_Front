@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getAllProcess, getStepById, getPaginaPublicaConfig } from './../../api/api.js';
 import { getServiceIcon, getServiceCategory } from './../../utils/serviceIcons.js';
 import ServiceDetailsModal from './../Cliente/Modals/ServiceDetailsModal.jsx';
@@ -247,6 +248,9 @@ export default function ServiciosPage() {
                   ? `${services.length} servicios migratorios diseñados para cubrir cada etapa de tu trámite. Filtra por categoría o busca por nombre para encontrar exactamente lo que necesitas.`
                   : 'Servicios migratorios diseñados para cubrir cada etapa de tu trámite. Filtra por categoría o busca por nombre para encontrar exactamente lo que necesitas.'}
               </p>
+              <Link to="/Cotizar" className="jas-btn jas-btn-accent">
+                Calcular tarifa <MoreIcon />
+              </Link>
             </div>
             <div className={styles.headStats}>
               <div className={styles.headStat}>

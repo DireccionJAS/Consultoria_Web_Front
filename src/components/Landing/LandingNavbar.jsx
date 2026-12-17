@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Logo from "../../img/landing/logo.png";
 import styles from '../../styles/landing/LandingNavbar.module.css';
@@ -36,14 +37,16 @@ export default function LandingNavbar({ activeSection, navSections, handleNavCli
 
       <div className={styles.navLinks}>
         {navSections.map((section) => (
-          <a
-            key={section.id}
-            href={section.href}
-            onClick={() => handleLinkClick(section.id)}
-            className={activeSection === section.id ? styles.active : ''}
-          >
-            {section.label}
-          </a>
+          <React.Fragment key={section.id}>
+            <a
+              href={section.href}
+              onClick={() => handleLinkClick(section.id)}
+              className={activeSection === section.id ? styles.active : ''}
+            >
+              {section.label}
+            </a>
+            {section.id === 'servicios' && <Link to="/Cotizar">Calcular tarifa</Link>}
+          </React.Fragment>
         ))}
       </div>
 
@@ -72,14 +75,16 @@ export default function LandingNavbar({ activeSection, navSections, handleNavCli
         <div className={styles.navMobileMenu}>
           <div className={styles.navMobileLinks}>
             {navSections.map((section) => (
-              <a
-                key={section.id}
-                href={section.href}
-                onClick={() => handleLinkClick(section.id)}
-                className={activeSection === section.id ? styles.active : ''}
-              >
-                {section.label}
-              </a>
+              <React.Fragment key={section.id}>
+                <a
+                  href={section.href}
+                  onClick={() => handleLinkClick(section.id)}
+                  className={activeSection === section.id ? styles.active : ''}
+                >
+                  {section.label}
+                </a>
+                {section.id === 'servicios' && <Link to="/Cotizar" onClick={() => setMenuOpen(false)}>Calcular tarifa</Link>}
+              </React.Fragment>
             ))}
           </div>
           <div className={styles.navMobileCta}>

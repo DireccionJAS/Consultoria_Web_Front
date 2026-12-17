@@ -67,6 +67,7 @@ export default function EmpresaSidebar({
     if (key === 'calendario') navigate('/EmpresaCalendario');
     if (key === 'horarios') navigate('/EmpresaHorarios');
     if (key === 'servicios') navigate('/EmpresaServicios');
+    if (key === 'cotizador') navigate('/EmpresaCotizador');
     if (key === 'admins') navigate('/EmpresaAdmins');
     if (key === 'practicas') navigate('/EmpresaPracticas');
     if (key === 'recursos') navigate('/EmpresaRecursos');
@@ -104,6 +105,7 @@ export default function EmpresaSidebar({
 
       <div className={styles.sbSection}>Gestión</div>
       <NavItem icon={<ServiciosIcon />} label="Servicios" active={active === 'servicios'} onClick={() => go('servicios')} />
+      <NavItem icon={<ServiciosIcon />} label="Cotizaciones" active={active === 'cotizador'} onClick={() => go('cotizador')} />
       <NavItem icon={<AdminsIcon />} label="Admins" active={active === 'admins'} onClick={() => go('admins')} />
 
       <div className={styles.sbSection}>Configuración</div>

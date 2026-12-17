@@ -1,5 +1,6 @@
 import React from "react";
 import useReveal from "../../hooks/useReveal";
+import { Link } from 'react-router-dom';
 import styles from '../../styles/landing/ServicesSection.module.css';
 import { getServiceIcon } from '../../utils/serviceIcons.js';
 
@@ -95,10 +96,13 @@ export default function ServicesSection({ services, handleOpenDetailsModal, hand
               <p className={styles.bentoCtaDesc}>
                 Más de {services.length} servicios migratorios diseñados para cubrir cada etapa de tu trámite.
               </p>
-              <a href="/Servicios" className={styles.bentoCtaMore}>
-                Ver más servicios
-                <CtaArrow size={14} />
-              </a>
+              <div className={styles.bentoCtaActions}>
+                <Link to="/Cotizar" className={styles.bentoCtaCalc}>Calcular tarifa</Link>
+                <a href="/Servicios" className={styles.bentoCtaMore}>
+                  Ver más servicios
+                  <CtaArrow size={14} />
+                </a>
+              </div>
             </div>
             <a className={styles.googleBar} href={whatsappHref} target="_blank" rel="noopener noreferrer">
               <span className={styles.googleBarIcon}>!</span>
