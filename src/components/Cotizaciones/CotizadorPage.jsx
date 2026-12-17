@@ -51,7 +51,7 @@ export default function CotizadorPage({ mode = 'public' }) {
         const configuredIds = new Set(savedTarifas.map((tarifa) => Number(tarifa.idTransact)));
         setTarifasConfiguradas(configuredIds);
         const firstConfigured = publicServices.find((service) => configuredIds.has(Number(service.idTransact)));
-        setLines([{ id: crypto.randomUUID(), idTransact: firstConfigured?.idTransact ?? '', personas: 1 }]);
+        setLines([{ id: crypto.randomUUID(), idTransact: firstConfigured?.idTransact ?? (manage ? publicServices[0]?.idTransact : '') ?? '', personas: 1 }]);
         if (!serviceResponse?.success) setNotice('No se pudieron cargar los trámites publicados. Intenta recargar la página.');
         else if (manage && !configResponse?.success) setNotice('No se pudo cargar la configuración de tarifas.');
         else if (!manage && publicServices.length > 0 && !firstConfigured) setNotice('Las tarifas públicas aún se están configurando. Intenta más tarde.');
@@ -164,7 +164,7 @@ export default function CotizadorPage({ mode = 'public' }) {
     <div className={`${styles.page} ${manage ? styles.panelLayout : ''}`}>
       {Sidebar}
       <main className={styles.main}>
-        {manage ? <header className={styles.panelHeader}><span>Gestión</span><h1>Cotizaciones</h1><p>Configura tarifas, aranceles y promociones para los trámites publicados.</p></header> : (
+        {manage ? <div className={styles.titleBlock}><h1>Cotizador de trámites</h1><p>Prueba con las tarifas actuales. Ajusta servicios, aranceles y promociones en el panel de gestión.</p></div> : (
           <header className={styles.publicHeader}>
             <Link to="/" className={styles.logoLink}><img src={logo} alt="Consultoría JAS" /></Link>
             <nav><Link to="/">Inicio</Link><Link to="/Servicios">Servicios</Link><strong>Calcular tarifa</strong></nav>
@@ -175,6 +175,44 @@ export default function CotizadorPage({ mode = 'public' }) {
 
         {manage ? (
           <>
+            {(manage || hasConfiguredPublicTarifas) && <div className={styles.quoteLayout}>
+              <section className={styles.card}>
+                <h2>Servicios incluidos</h2>
+                <label className={styles.clientName}>Nombre del solicitante<input value={clientName} onChange={(event) => setClientName(event.target.value)} placeholder="Nombre completo" /></label>
+                {lines.map((line, index) => {
+                  const service = serviceById.get(Number(line.idTransact));
+                  const tarifa = service ? (tariffById.get(Number(service.idTransact)) || emptyTarifa(service)) : null;
+                  return <div className={styles.quoteLine} key={line.id}>
+                    <div className={styles.lineHeading}><strong>Servicio {index + 1}</strong>{lines.length > 1 && <button type="button" className={styles.remove} onClick={() => setLines((all) => all.filter((item) => item.id !== line.id))}>Quitar</button>}</div>
+                    <div className={styles.lineFields}>
+                      <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value) })}><option value="">Selecciona un trámite</option>{services.map((item) => <option key={item.idTransact} value={item.idTransact} disabled={!manage && !tarifasConfiguradas.has(Number(item.idTransact))}>{item.name}{!manage && !tarifasConfiguradas.has(Number(item.idTransact)) ? ' · tarifa pendiente' : ''}</option>)}</select></label>
+                      <label>Personas<input type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: cleanNumber(event.target.value, 1) })} /></label>
+                      <label>Precio por persona (MXN)<input type="number" min="0" step="0.01" value={tarifa?.precioServicio ?? 0} readOnly /></label>
+                    </div>
+                  </div>;
+                })}
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!services.length}>＋ Agregar servicio</button></div>
+                {quote.some((item) => item.service && item.arancelPrice > 0) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service && item.arancelPrice > 0).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}</small></span><strong>{currency.format(item.arancelTotal)}</strong></div>)}</section>}
+              </section>
+              <section className={`${styles.card} ${styles.summary}`}>
+                <h2>Presupuesto</h2>
+                {quote.filter((item) => item.service).map((item) => <div className={styles.summaryLine} key={item.line.id}>
+                  <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.free > 0 ? ` · ${item.free} gratis · descuento ${currency.format(item.serviceDiscount)}` : ''}</small><small>Arancel: {item.arancelPeople} de {item.quantity} × {currency.format(item.arancelPrice)} = {currency.format(item.arancelTotal)}</small></span>
+                  <strong>{currency.format(item.serviceTotal + item.arancelTotal)}</strong>
+                </div>)}
+                <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
+                <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={emailQuote} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+              </section>
+            </div>}
+            <section className={styles.printDocument} aria-hidden="true">
+              <header><img src={logo} alt="" /><strong>CONSULTORÍA JAS<br />PRESUPUESTO</strong><address>Plaza Taxco, Juan Ruiz de Alarcón 9<br />Local 136 y 137, Barrio de la Veracruz<br />Taxco de Alarcón, Gro.<br />T. 777-219-3613</address></header>
+              <h1>Presupuesto</h1><p className={styles.printClient}>Solicitante: {clientName || '—'} · Fecha de emisión: {new Intl.DateTimeFormat('es-MX', { dateStyle: 'short', timeStyle: 'short' }).format(new Date())}</p>
+              <table><thead><tr><th>Descripción</th><th>Cantidad</th><th>Precio x Solicitante</th><th>Total</th></tr></thead><tbody>{quote.filter((item) => item.service).map((item) => <FragmentRows key={item.line.id} item={item} />)}</tbody><tfoot><tr><td colSpan="3">Total general</td><td>{currency.format(total)}</td></tr></tfoot></table>
+              <section className={styles.printConditions}><h2>Condiciones de pago</h2><p>• <b>Pago inicial:</b> $500 MXN por solicitante.</p><p>• <b>Pago de arancel:</b> se paga directamente por el solicitante.</p><p>• <b>Pago de honorarios:</b> se liquida al enviar las citas confirmadas.</p></section>
+              <section className={styles.printSignature}><p>Atentamente</p><div><img src={firma} alt="Firma administrativa" /></div><p>Firma administrativa</p><p>Consultoría JAS</p></section>
+              <p className={styles.printValidity}><b>IMPORTANTE:</b> Todo presupuesto, promociones y descuentos tiene vigencia de 48 horas a partir de su emisión.</p>
+            </section>
             <section className={styles.card}>
               <h2>Servicios, tarifas y aranceles</h2>
               <p>Se muestran los mismos trámites activos que aparecen en la página pública. Los descuentos por grupo reducen el precio del servicio; el arancel solo se exenta si activas esa opción.</p>
