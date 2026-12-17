@@ -58,25 +58,28 @@
   .page, .main { min-height: 0; margin: 0; padding: 0; background: #fff; }
   .publicHeader, .titleBlock, .quoteLayout, .panelHeader, .notice, .sidebar, .main > section:not(.printDocument) { display: none !important; }
   .printDocument { display: block; width: 210mm; min-height: 297mm; position: relative; padding: 0; color: #172b50; font-family: Arial, sans-serif; overflow: hidden; }
-  .printDocument header { position: relative; height: 74mm; }
-  .printDocument header img { position: absolute; left: 8mm; top: 11mm; width: 36mm; height: 28mm; object-fit: contain; }
-  .printDocument header > strong { position: absolute; left: 46mm; top: 15mm; font-size: 15pt; letter-spacing: 1.2px; line-height: 1.2; }
-  .printDocument address { position: absolute; right: 12mm; top: 12mm; width: 58mm; text-align: right; font-size: 8.5pt; line-height: 1.3; font-style: normal; }
-  .printDocument h1 { margin: 0 13mm 5mm; font-size: 16pt; }
-  .printClient { margin: 0 13mm 5mm; color: #52729a; font-size: 8pt; }
-  .printDocument table { width: 184mm; margin: 0 auto; border-collapse: collapse; table-layout: fixed; font-size: 9pt; }
-  .printDocument th, .printDocument td { padding: 2.5mm 1.5mm; text-align: left; vertical-align: top; }
+  .printDocument header { position: relative; height: 82mm; }
+  .printDocument header img { position: absolute; left: 8mm; top: 7mm; width: 42mm; height: 30mm; object-fit: contain; }
+  .printDocument header > strong { position: absolute; left: 55mm; right: 55mm; top: 15mm; text-align: center; line-height: 1.15; letter-spacing: 1.1px; }
+  .printDocument header > strong span { display: block; }
+  .printDocument header > strong span:first-child { font-size: 22pt; }
+  .printDocument header > strong span:last-child { font-size: 11pt; }
+  .printDate { position: absolute; right: 10mm; top: 6mm; text-align: right; font-size: 7pt; }
+  .printDocument address { position: absolute; right: 12mm; top: 47mm; width: 55mm; text-align: right; font-size: 8.5pt; line-height: 1.3; font-style: normal; }
+  .printDocument table { width: 174mm; margin: 0 auto; border-collapse: collapse; table-layout: fixed; font-size: 10pt; }
+  .printDocument th, .printDocument td { padding: 3mm 1.5mm; text-align: left; vertical-align: top; }
   .printDocument thead { border-bottom: .25mm solid #b9c9dc; }
+  .printDocument th { font-size: 11pt; }
   .printDocument th:nth-child(1) { width: 36%; }.printDocument th:nth-child(2) { width: 14%; text-align: center; }.printDocument th:nth-child(3) { width: 28%; text-align: center; }.printDocument th:nth-child(4) { width: 22%; text-align: right; }
   .printDocument td:nth-child(2), .printDocument td:nth-child(3) { text-align: center; }.printDocument td:nth-child(4) { text-align: right; }
   .printDocument tbody tr { border-bottom: .25mm solid #d6e0ec; }.printDocument tfoot { border-top: .5mm solid #172b50; font-size: 12pt; font-weight: 700; }
-  .printDocument tfoot td { padding-top: 4mm; }.printDocument tfoot td:last-child { text-align: right; white-space: nowrap; }
-  .printDiscount { display: block; font-size: 7.5pt; font-weight: 600; }
+  .printDocument tfoot td { padding-top: 4mm; }.printDocument tfoot td:first-child { text-align: center; }.printDocument tfoot td:last-child { text-align: right; white-space: nowrap; }
+  .printDiscount { display: block; font-size: 8pt; font-weight: 600; }
   .printArancel { font-weight: 700; }
   .printConditions { width: 110mm; margin: 10mm auto 0; padding: 4mm 7mm; border: .3mm solid #888; break-inside: avoid; }
-  .printConditions h2 { margin: 0 0 3mm; text-align: center; font-size: 10pt; }.printConditions p { margin: 2.5mm 0; color: #315b94; font-size: 8pt; }
-  .printSignature { width: 70mm; margin: 9mm auto 0; text-align: center; color: #315b94; break-inside: avoid; font-size: 8pt; }
+  .printConditions h2 { margin: 0 0 3mm; text-align: center; font-size: 11pt; }.printConditions p { margin: 2.5mm 0; color: #315b94; font-size: 9pt; }
+  .printSignature { width: 70mm; margin: 10mm auto 0; text-align: center; color: #315b94; break-inside: avoid; font-size: 8.5pt; }
   .printSignature > p:first-child { margin: 0 0 1mm; }.printSignature > div { position: relative; width: 70mm; height: 26mm; border-bottom: .25mm solid #172b50; }
-  .printSignature img { position: absolute; left: 50%; bottom: -1mm; width: 21mm; height: 28mm; object-fit: contain; transform: translateX(-50%); }
+  .printSignature img { position: absolute; left: 50%; bottom: -1mm; width: 30mm; height: 32mm; object-fit: contain; transform: translateX(-50%); }
   .printSignature p { margin: 1mm 0 0; }.printValidity { margin: 9mm 13mm 0; color: #315b94; font-size: 7.5pt; }
 }
