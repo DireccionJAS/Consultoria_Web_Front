@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { actualizarCotizadorConfig, getAllProcess, getCotizadorConfig } from '../../api/api.js';
 import AdminSidebar from '../Admin/AdminSidebar.jsx';
@@ -139,7 +139,7 @@ export default function CotizadorPage({ mode = 'public' }) {
   const emailBody = [
     ...quote.filter((item) => item.service).flatMap((item) => [
       `${item.service.name}: ${item.quantity} × ${currency.format(item.servicePrice)}; descuento ${currency.format(item.serviceDiscount)}; subtotal ${currency.format(item.serviceTotal)}`,
-      ...(item.arancelPrice > 0 ? [`Arancel ${item.service.name}: ${item.arancelPeople} × ${currency.format(item.arancelPrice)} = ${currency.format(item.arancelTotal)}`] : []),
+      `Arancel ${item.service.name}: ${item.arancelPeople} de ${item.quantity} × ${currency.format(item.arancelPrice)} = ${currency.format(item.arancelTotal)}`,
     ]),
     `Descuentos aplicados: ${currency.format(discount)}`,
     `Total general: ${currency.format(total)}`,
@@ -162,7 +162,7 @@ export default function CotizadorPage({ mode = 'public' }) {
     <div className={`${styles.page} ${manage ? styles.panelLayout : ''}`}>
       {Sidebar}
       <main className={styles.main}>
-        {manage ? <div className={styles.titleBlock}><h1>Cotizador de trámites</h1><p>Prueba con las tarifas actuales. Ajusta servicios, aranceles y promociones en el panel de gestión.</p></div> : (
+        {manage ? <div className={styles.titleBlock}><h1>Cotizador de trámites</h1><p>Prueba con tarifas de ejemplo. En el panel puedes registrar trámites y ajustar precios, aranceles y promociones.</p></div> : (
           <header className={styles.publicHeader}>
             <Link to="/" className={styles.logoLink}><img src={logo} alt="Consultoría JAS" /></Link>
             <nav><Link to="/">Inicio</Link><Link to="/Servicios">Servicios</Link><strong>Calcular tarifa</strong></nav>
@@ -188,15 +188,21 @@ export default function CotizadorPage({ mode = 'public' }) {
                     </div>
                   </div>;
                 })}
+                {quote.some((item) => item.service) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}</span><strong>{currency.format(item.arancelPrice)} por solicitante</strong></div>)}</section>}
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!services.length}>＋ Agregar servicio</button></div>
-                {quote.some((item) => item.service && item.arancelPrice > 0) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service && item.arancelPrice > 0).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}</small></span><strong>{currency.format(item.arancelTotal)}</strong></div>)}</section>}
               </section>
               <section className={`${styles.card} ${styles.summary}`}>
                 <h2>Presupuesto</h2>
-                {quote.filter((item) => item.service).map((item) => <div className={styles.summaryLine} key={item.line.id}>
-                  <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.free > 0 ? ` · ${item.free} gratis · descuento ${currency.format(item.serviceDiscount)}` : ''}</small><small>Arancel: {item.arancelPeople} de {item.quantity} × {currency.format(item.arancelPrice)} = {currency.format(item.arancelTotal)}</small></span>
-                  <strong>{currency.format(item.serviceTotal + item.arancelTotal)}</strong>
-                </div>)}
+                {quote.filter((item) => item.service).map((item) => <Fragment key={item.line.id}>
+                  <div className={styles.summaryLine}>
+                    <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.free > 0 ? ` · Persona ${item.free} gratis${item.promoFree > 0 ? `, ${item.promoFree} gratis por promoción` : ''} · descuento −${currency.format(item.serviceDiscount)}` : ''}</small></span>
+                    <strong>{currency.format(item.serviceTotal)}</strong>
+                  </div>
+                  <div className={`${styles.summaryLine} ${styles.summaryArancel}`}>
+                    <span>Arancel · {item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}{item.arancelPeople < item.quantity ? ` · ${item.quantity - item.arancelPeople} exentos por descuento` : ''}</small></span>
+                    <strong>{currency.format(item.arancelTotal)}</strong>
+                  </div>
+                </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={emailQuote} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
@@ -260,15 +266,21 @@ export default function CotizadorPage({ mode = 'public' }) {
                     </div>
                   </div>;
                 })}
+                {quote.some((item) => item.service) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}</span><strong>{currency.format(item.arancelPrice)} por solicitante</strong></div>)}</section>}
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!services.length}>＋ Agregar servicio</button></div>
-                {quote.some((item) => item.service && item.arancelPrice > 0) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service && item.arancelPrice > 0).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}</small></span><strong>{currency.format(item.arancelTotal)}</strong></div>)}</section>}
               </section>
               <section className={`${styles.card} ${styles.summary}`}>
                 <h2>Presupuesto</h2>
-                {quote.filter((item) => item.service).map((item) => <div className={styles.summaryLine} key={item.line.id}>
-                  <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.free > 0 ? ` · ${item.free} gratis · descuento ${currency.format(item.serviceDiscount)}` : ''}</small><small>Arancel: {item.arancelPeople} de {item.quantity} × {currency.format(item.arancelPrice)} = {currency.format(item.arancelTotal)}</small></span>
-                  <strong>{currency.format(item.serviceTotal + item.arancelTotal)}</strong>
-                </div>)}
+                {quote.filter((item) => item.service).map((item) => <Fragment key={item.line.id}>
+                  <div className={styles.summaryLine}>
+                    <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.free > 0 ? ` · Persona ${item.free} gratis${item.promoFree > 0 ? `, ${item.promoFree} gratis por promoción` : ''} · descuento −${currency.format(item.serviceDiscount)}` : ''}</small></span>
+                    <strong>{currency.format(item.serviceTotal)}</strong>
+                  </div>
+                  <div className={`${styles.summaryLine} ${styles.summaryArancel}`}>
+                    <span>Arancel · {item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}{item.arancelPeople < item.quantity ? ` · ${item.quantity - item.arancelPeople} exentos por descuento` : ''}</small></span>
+                    <strong>{currency.format(item.arancelTotal)}</strong>
+                  </div>
+                </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={emailQuote} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
@@ -292,6 +304,6 @@ export default function CotizadorPage({ mode = 'public' }) {
 function FragmentRows({ item }) {
   return <>
     <tr><td>{item.service.name}{item.serviceDiscount > 0 && <small className={styles.printDiscount}>descuento −{currency.format(item.serviceDiscount)}</small>}</td><td>{item.quantity}</td><td>{currency.format(item.servicePrice)}</td><td>{currency.format(item.serviceSubtotal)}{item.serviceDiscount > 0 && <small className={styles.printDiscount}>−{currency.format(item.serviceDiscount)}</small>}</td></tr>
-    {item.arancelPrice > 0 && <tr className={styles.printArancel}><td>Arancel · {item.service.name}</td><td>{item.arancelPeople}</td><td>{currency.format(item.arancelPrice)}</td><td>{currency.format(item.arancelTotal)}</td></tr>}
+    <tr className={styles.printArancel}><td>Arancel · {item.service.name}</td><td>{item.arancelPeople}</td><td>{currency.format(item.arancelPrice)}</td><td>{currency.format(item.arancelTotal)}</td></tr>
   </>;
 }

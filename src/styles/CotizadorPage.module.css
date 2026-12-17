@@ -33,6 +33,7 @@
 .summary { position: sticky; top: 20px; }
 .summaryLine { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #e1e8ee; }
 .summaryLine > span { min-width: 0; }
+.summaryArancel { padding: 10px; background: #f8fafc; border: 1px solid #e1e8ee; border-radius: 5px; }
 .summaryLine small, .arancelLine small { display: block; margin-top: 4px; color: #718294; font-size: 12px; line-height: 1.35; }
 .summaryLine > strong, .arancelLine > strong { flex: 0 0 auto; white-space: nowrap; }
 .discount { padding: 10px 0; border-bottom: 1px solid #e1e8ee; color: #17634a; font-size: 13px; }
