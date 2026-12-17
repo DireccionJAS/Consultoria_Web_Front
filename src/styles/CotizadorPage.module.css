@@ -41,8 +41,9 @@
 .arancelBox { margin-top: 18px; padding: 14px; background: #f8fafc; border: 1px solid #d9e3eb; border-radius: 12px; }
 .arancelBox h3 { margin: 0 0 8px; font-size: 16px; }
 .arancelLine { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid #e1e8ee; padding: 10px 0; }
-.manageRow { display: grid; grid-template-columns: minmax(120px, 1.1fr) repeat(4, minmax(110px, .8fr)) minmax(150px, .9fr); gap: 12px; align-items: end; padding: 16px 0; border-top: 1px solid #e1e8ee; }
-.manageRow > strong { align-self: center; }
+.manageRow { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 16px 0; border-top: 1px solid #e1e8ee; }
+.manageRow > strong { align-self: center; grid-column: 1 / -1; }
+.manageRow > small { grid-column: 1 / -1; color: #5e7085; line-height: 1.4; }
 .check { display: flex !important; grid-template-columns: auto 1fr !important; align-items: center; gap: 8px !important; }
 .check input { width: 16px !important; height: 16px !important; }
 .promoRow { display: grid; grid-template-columns: 1.2fr 1.2fr .7fr .7fr auto auto; gap: 10px; align-items: end; padding: 14px 0; border-top: 1px solid #e1e8ee; }
