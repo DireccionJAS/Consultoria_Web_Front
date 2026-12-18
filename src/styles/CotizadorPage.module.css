@@ -37,7 +37,7 @@
 .actions button:disabled { opacity: .5; cursor: not-allowed; }
 .actions .primary { background: #2057b5; border-color: #2057b5; color: #fff; }
 .remove { padding: 5px 8px; border: 0; background: none; color: #a83838; font: inherit; font-weight: 700; cursor: pointer; }
-.summary { position: sticky; top: 20px; }
+.summary { position: static; }
 .summaryLine { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #e1e8ee; }
 .summaryLine > span { min-width: 0; }
 .summaryArancel { padding: 10px; background: #f8fafc; border: 1px solid #e1e8ee; border-radius: 5px; }
