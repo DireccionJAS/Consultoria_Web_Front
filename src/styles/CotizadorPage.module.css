@@ -26,6 +26,9 @@
 .lineFields input[readonly] { background: #f8fafc; }
 .compactOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 210px)); align-items: end; gap: 10px; margin-top: 10px; }
 .compactOptions label { width: 100%; min-width: 0; font-size: 12px; }
+.compactOptions label { align-content: start; }
+.compactOptions label > :is(select, input) { margin-top: 0; }
+.compactOptions label:nth-child(2) { min-height: 58px; }
 .compactOptions input, .compactOptions select { height: 36px; padding: 6px 9px; }
 .compactOptions small { color: #718294; font-size: 11px; font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
