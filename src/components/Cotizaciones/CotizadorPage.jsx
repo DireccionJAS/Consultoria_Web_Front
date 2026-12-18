@@ -84,6 +84,8 @@ export default function CotizadorPage({ mode = 'public' }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [emailAddress, setEmailAddress] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -247,10 +249,14 @@ export default function CotizadorPage({ mode = 'public' }) {
   ].join('\n');
 
   const printQuote = () => window.print();
-  const emailQuote = () => {
-    const address = window.prompt('Correo electrónico del destinatario:');
-    if (!address) return;
-    window.location.href = `mailto:${encodeURIComponent(address)}?subject=${encodeURIComponent('Presupuesto · Consultoría JAS')}&body=${encodeURIComponent(emailBody)}`;
+  const emailQuote = (event) => {
+    event?.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress.trim())) {
+      setNotice('Escribe un correo electrónico válido.');
+      return;
+    }
+    window.location.href = `mailto:${encodeURIComponent(emailAddress.trim())}?subject=${encodeURIComponent('Presupuesto · Consultoría JAS')}&body=${encodeURIComponent(emailBody)}`;
+    setEmailModalOpen(false);
   };
 
   const Sidebar = manage ? (window.location.pathname.startsWith('/Admin')
@@ -291,7 +297,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                     {service && isCanadaVisa(service) && <div className={styles.lineFields}><label>Modalidad<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacionBiometria" disabled={!manage && !(Number(tarifa?.precioRenovacionBiometria) > 0 && Number(tarifa?.arancelRenovacionBiometria) > 0)}>Renovación con biométricos</option></select></label></div>}
                   </div>;
                 })}
-                {quote.some((item) => item.service) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}</span><strong>{currency.format(item.arancelPrice)} por solicitante</strong></div>)}</section>}
+                {quote.some((item) => item.service) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}<small>{item.quantity} persona(s) × {currency.format(item.arancelPrice)}{manage && item.passport && item.eligibleCount > 0 ? ` · ${item.eligibleCount} con beneficio SRE` : ''}</small></span><strong>{currency.format(item.arancelTotal)}</strong></div>)}</section>}
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!quoteServices.length}>＋ Agregar servicio</button></div>
               </section>
               <section className={`${styles.card} ${styles.summary}`}>
@@ -309,7 +315,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                 </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
-                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={emailQuote} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen(true)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
               </section>
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
@@ -395,7 +401,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                 </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
-                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={emailQuote} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen(true)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
               </section>
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
@@ -407,6 +413,7 @@ export default function CotizadorPage({ mode = 'public' }) {
             </section>
           </>
         )}
+        {emailModalOpen && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEmailModalOpen(false); }}><section className={styles.emailModal} role="dialog" aria-modal="true" aria-labelledby="emailModalTitle"><button type="button" className={styles.modalClose} aria-label="Cerrar" onClick={() => setEmailModalOpen(false)}>×</button><h2 id="emailModalTitle">Enviar presupuesto por correo</h2><p>Escribe el correo de la persona destinataria.</p><form onSubmit={emailQuote}><label>Correo electrónico<input autoFocus type="email" value={emailAddress} onChange={(event) => setEmailAddress(event.target.value)} placeholder="nombre@correo.com" required /></label><div className={styles.actions}><button type="button" onClick={() => setEmailModalOpen(false)}>Cancelar</button><button className={styles.primary} type="submit">Abrir correo</button></div></form></section></div>}
       </main>
     </div>
   );
