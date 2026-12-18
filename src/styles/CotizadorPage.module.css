@@ -24,8 +24,8 @@
 .lineFields { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(95px, .55fr) minmax(140px, .8fr); gap: 12px; }
 .lineFields label { min-width: 0; }
 .lineFields input[readonly] { background: #f8fafc; }
-.compactOptions { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 10px; }
-.compactOptions label { width: min(100%, 210px); font-size: 12px; }
+.compactOptions { display: grid; grid-template-columns: repeat(2, minmax(0, 210px)); align-items: end; gap: 10px; margin-top: 10px; }
+.compactOptions label { width: 100%; min-width: 0; font-size: 12px; }
 .compactOptions input, .compactOptions select { height: 36px; padding: 6px 9px; }
 .compactOptions small { color: #718294; font-size: 11px; font-weight: 400; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
