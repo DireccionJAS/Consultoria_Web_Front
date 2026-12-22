@@ -315,7 +315,8 @@ export default function CotizadorPage({ mode = 'public' }) {
                 </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
-                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen(true)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen((open) => !open)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                {emailModalOpen && <form className={styles.emailInline} onSubmit={emailQuote}><p>El presupuesto se abrirá como borrador en tu aplicación de correo.</p><label>Correo del destinatario<input autoFocus type="email" value={emailAddress} onChange={(event) => setEmailAddress(event.target.value)} required /></label><button className={styles.emailDraftButton} type="submit">Abrir borrador</button></form>}
               </section>
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
@@ -401,7 +402,8 @@ export default function CotizadorPage({ mode = 'public' }) {
                 </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
-                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen(true)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={printQuote} disabled={!quote.some((item) => item.service)}>Guardar PDF</button><button type="button" onClick={() => setEmailModalOpen((open) => !open)} disabled={!quote.some((item) => item.service)}>Preparar correo</button></div>
+                {emailModalOpen && <form className={styles.emailInline} onSubmit={emailQuote}><p>El presupuesto se abrirá como borrador en tu aplicación de correo.</p><label>Correo del destinatario<input autoFocus type="email" value={emailAddress} onChange={(event) => setEmailAddress(event.target.value)} required /></label><button className={styles.emailDraftButton} type="submit">Abrir borrador</button></form>}
               </section>
             </div>}
             <section className={styles.printDocument} aria-hidden="true">
@@ -413,7 +415,6 @@ export default function CotizadorPage({ mode = 'public' }) {
             </section>
           </>
         )}
-        {emailModalOpen && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEmailModalOpen(false); }}><section className={styles.emailModal} role="dialog" aria-modal="true" aria-labelledby="emailModalTitle"><button type="button" className={styles.modalClose} aria-label="Cerrar" onClick={() => setEmailModalOpen(false)}>×</button><h2 id="emailModalTitle">Enviar presupuesto por correo</h2><p>Escribe el correo de la persona destinataria.</p><form onSubmit={emailQuote}><label>Correo electrónico<input autoFocus type="email" value={emailAddress} onChange={(event) => setEmailAddress(event.target.value)} placeholder="nombre@correo.com" required /></label><div className={styles.actions}><button type="button" onClick={() => setEmailModalOpen(false)}>Cancelar</button><button className={styles.primary} type="submit">Abrir correo</button></div></form></section></div>}
       </main>
     </div>
   );
