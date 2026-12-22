@@ -326,7 +326,7 @@ export default function CotizadorPage({ mode = 'public' }) {
               <section className={styles.printSignature}><p>Atentamente</p><div><img src={firma} alt="Firma administrativa" /></div><p>Firma administrativa</p><p>Consultoría JAS</p></section>
               <p className={styles.printValidity}><b>IMPORTANTE:</b> Todo presupuesto, promociones y descuentos tiene vigencia de 48 horas a partir de su emisión.</p>
             </section>
-            <section className={styles.card}>
+            <section className={`${styles.card} ${styles.managePricing}`}>
               <h2>Precios de los trámites</h2>
               <p><b>Honorarios</b> es el cobro de JAS. <b>Arancel</b> es el pago oficial. Los descuentos solo bajan honorarios.</p>
               {managedServices.length === 0 ? <p>No hay Visa americana, Pasaporte mexicano o Visa canadiense publicados y activos para configurar.</p> : managedServices.map((service) => {
