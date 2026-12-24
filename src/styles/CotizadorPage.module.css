@@ -29,8 +29,12 @@
 .lineFields { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(95px, .55fr) minmax(140px, .8fr); gap: 12px; }
 .lineFields label { min-width: 0; }
 .lineFields input[readonly] { background: #f8fafc; }
-.manualFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 552px); align-items: end; gap: 12px; margin-top: 12px; }
+.manualFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 650px); align-items: end; gap: 12px; margin-top: 12px; }
 .manualFields label { min-width: 0; }
+.ds160Group { display: flex; align-items: end; gap: 12px; min-width: 0; }
+.ds160Choice { display: flex !important; align-items: center; align-self: end; flex: 0 0 auto; gap: 8px !important; min-height: 44px; }
+.ds160Choice input { flex: 0 0 16px; width: 16px !important; height: 16px !important; margin: 0; }
+.ds160Price { flex: 1 1 160px; min-width: 0; font-size: 12px !important; }
 .moneyInput { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #b8c7d4; border-radius: 9px; background: #fff; color: #718294; font-size: 13px; font-weight: 500; }
 .moneyInput:focus-within { outline: 2px solid rgba(45, 108, 223, .25); border-color: #2d6cdf; }
 .moneyInput input.moneyInputField, .moneyInput input { flex: 1; width: 0; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: #1b2a4a; font: inherit; font-size: 14px; }

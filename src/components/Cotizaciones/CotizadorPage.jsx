@@ -120,7 +120,7 @@ export default function CotizadorPage({ mode = 'public' }) {
         const firstService = manage ? quoteServices[0] : firstConfigured;
         setLines([{
           id: crypto.randomUUID(), idTransact: firstService?.idTransact ?? '', personas: 1,
-          vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '',
+          vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '', ds160: false, ds160PriceManual: '',
         }]);
         if (!serviceResponse?.success) setNotice('No se pudieron cargar los trámites publicados. Intenta recargar la página.');
         else if (manage && !configResponse?.success) setNotice('No se pudo cargar la configuración de tarifas.');
@@ -175,6 +175,8 @@ export default function CotizadorPage({ mode = 'public' }) {
       const effectiveBenefitPrice = manage && passport ? arancelPrice * 0.5 : benefitPrice;
       const arancelDiscount = eligibleCount * Math.max(0, arancelPrice - effectiveBenefitPrice);
       const arancelTotal = regularCount * arancelPrice + eligibleCount * effectiveBenefitPrice;
+      const ds160Price = manage && isUsVisa(item.service) && item.line.ds160 ? cleanNumber(item.line.ds160PriceManual) : 0;
+      const ds160Total = ds160Price * item.quantity;
       return {
         ...item,
         modalidad: item.line.modalidad || 'primeraVez',
@@ -191,7 +193,9 @@ export default function CotizadorPage({ mode = 'public' }) {
         arancelPeople: item.quantity,
         arancelDiscount,
         arancelTotal,
-        extrasTotal: 0,
+        ds160Price,
+        ds160Total,
+        extrasTotal: ds160Total,
       };
     });
   }, [lines, promociones, serviceById, tariffById, manage]);
@@ -200,7 +204,7 @@ export default function CotizadorPage({ mode = 'public' }) {
   const setTarifa = (idTransact, field, value) => setTarifas((current) => current.map((item) =>
     Number(item.idTransact) === Number(idTransact) ? { ...item, [field]: value } : item));
   const updateLine = (id, changes) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...changes } : line));
-  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: quoteServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '' }]);
+  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: quoteServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '', ds160: false, ds160PriceManual: '' }]);
 
   const saveConfig = async () => {
     setSaving(true);
@@ -229,6 +233,7 @@ export default function CotizadorPage({ mode = 'public' }) {
     ...quote.filter((item) => item.service).flatMap((item) => [
       `${item.service.name}: ${item.quantity} × ${currency.format(item.servicePrice)}; descuento ${currency.format(item.serviceDiscount)}; subtotal ${currency.format(item.serviceTotal)}`,
       `Arancel ${item.service.name}: ${item.quantity} × ${currency.format(item.arancelPrice)} = ${currency.format(item.arancelTotal)}`,
+      ...(item.ds160Total ? [`Llenado DS-160: ${item.quantity} × ${currency.format(item.ds160Price)} = ${currency.format(item.ds160Total)}`] : []),
     ]),
     `Descuentos aplicados: ${currency.format(discount)}`,
     `Total general: ${currency.format(total)}`,
@@ -278,16 +283,21 @@ export default function CotizadorPage({ mode = 'public' }) {
                   return <div className={styles.quoteLine} key={line.id}>
                     <div className={styles.lineHeading}><strong>Servicio {index + 1}</strong>{lines.length > 1 && <button type="button" className={styles.remove} onClick={() => setLines((all) => all.filter((item) => item.id !== line.id))}>Quitar</button>}</div>
                     <div className={styles.lineFields}>
-                      <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez', ...(manage ? { precioManual: '', arancelManual: '', personasConBeneficio: '' } : {}) })}><option value="">Selecciona un trámite</option>{quoteServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!manage && !ready}>{item.name}{!manage && !ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
+                      <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez', ...(manage ? { precioManual: '', arancelManual: '', personasConBeneficio: '', ds160: false, ds160PriceManual: '' } : {}) })}><option value="">Selecciona un trámite</option>{quoteServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!manage && !ready}>{item.name}{!manage && !ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
                       <label>Personas<input className={styles.quantityInput} type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
                       <label>Precio del servicio · honorarios JAS (MXN)<div className={styles.moneyInput}><span aria-hidden="true">$</span><input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Precio del servicio en pesos mexicanos" value={manage ? line.precioManual : honorarioFor(tarifa, service, line.modalidad)} readOnly={!manage} onChange={(event) => updateLine(line.id, { precioManual: event.target.value })} /><span aria-hidden="true">MXN</span></div></label>
                     </div>
                     {manage && <div className={styles.manualFields}>
                       <label>Arancel por persona (MXN)<div className={styles.moneyInput}><span aria-hidden="true">$</span><input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Arancel por persona en pesos mexicanos" value={line.arancelManual} onChange={(event) => updateLine(line.id, { arancelManual: event.target.value })} /><span aria-hidden="true">MXN</span></div></label>
                       {service && isMexPassport(service) && <label>Personas con beneficio SRE del 50%<input type="number" min="0" max={line.personas} placeholder="0" value={line.personasConBeneficio} onChange={(event) => updateLine(line.id, { personasConBeneficio: event.target.value })} /></label>}
+                      {service && isUsVisa(service) && <label>Vigencia<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacion">Renovación</option></select></label>}
                     </div>}
+                    {manage && service && isUsVisa(service) && <div className={styles.ds160Row}><div className={styles.ds160Group}>
+                        <label className={styles.ds160Choice}><input type="checkbox" checked={Boolean(line.ds160)} onChange={(event) => updateLine(line.id, { ds160: event.target.checked, ds160PriceManual: event.target.checked ? line.ds160PriceManual : '' })} />Solicita llenado DS-160</label>
+                        {line.ds160 && <label className={styles.ds160Price}>Precio DS-160 por persona<div className={styles.moneyInput}><span aria-hidden="true">$</span><input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Precio DS-160 por persona en pesos mexicanos" value={line.ds160PriceManual} onChange={(event) => updateLine(line.id, { ds160PriceManual: event.target.value })} /><span aria-hidden="true">MXN</span></div></label>}
+                      </div></div>}
                     {service && isMexPassport(service) && !manage && <div className={styles.compactOptions}><label>Vigencia<select value={line.vigencia || 3} onChange={(event) => updateLine(line.id, { vigencia: Number(event.target.value) })}>{PASSPORT_TERMS.map((term) => <option key={term} value={term}>{term} {term === 1 ? 'año' : 'años'}</option>)}</select><small>1 año solo para menores de 3.</small></label></div>}
-                    {service && isUsVisa(service) && <div className={styles.compactOptions}><label>Vigencia<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacion">Renovación</option></select></label></div>}
+                    {service && isUsVisa(service) && !manage && <div className={styles.compactOptions}><label>Vigencia<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacion">Renovación</option></select></label></div>}
                     {service && isCanadaVisa(service) && <div className={styles.lineFields}><label>Modalidad<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacionBiometria" disabled={!manage && !(Number(tarifa?.precioRenovacionBiometria) > 0 && Number(tarifa?.arancelRenovacionBiometria) > 0)}>Renovación con biométricos</option></select></label></div>}
                   </div>;
                 })}
@@ -391,6 +401,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                     <span>Arancel · {item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}{item.arancelPeople < item.quantity ? ` · ${item.quantity - item.arancelPeople} exentos por descuento` : ''}</small></span>
                     <strong>{currency.format(item.arancelTotal)}</strong>
                   </div>
+                  {item.ds160Total > 0 && <div className={styles.summaryLine}><span>Llenado DS-160 · {item.service.name}<small>{item.quantity} × {currency.format(item.ds160Price)} por persona</small></span><strong>{currency.format(item.ds160Total)}</strong></div>}
                 </Fragment>)}
                 <p className={styles.discount}>Descuentos aplicados: {currency.format(discount)}</p>
                 <div className={styles.total}><span>Total general</span><strong>{currency.format(total)}</strong></div>
@@ -416,5 +427,6 @@ function FragmentRows({ item, manage = false }) {
   return <>
     <tr><td>{item.service.name}{item.passport && !manage && <small className={styles.printDiscount}>Vigencia: {item.vigencia} {item.vigencia === 1 ? 'año' : 'años'}</small>}{item.serviceDiscount > 0 && <small className={styles.printDiscount}>descuento −{currency.format(item.serviceDiscount)}</small>}</td><td>{item.quantity}</td><td>{currency.format(item.servicePrice)}</td><td>{item.serviceSubtotal - item.serviceDiscount > 0 ? currency.format(item.serviceSubtotal - item.serviceDiscount) : currency.format(0)}</td></tr>
     <tr className={styles.printArancel}><td>Arancel · {item.service.name}{item.arancelDiscount > 0 && <small className={styles.printDiscount}>Beneficio SRE −{currency.format(item.arancelDiscount)}</small>}</td><td>{item.arancelPeople}</td><td>{currency.format(item.arancelPrice)}</td><td>{currency.format(item.arancelTotal)}</td></tr>
+    {item.ds160Total > 0 && <tr><td>Llenado DS-160</td><td>{item.quantity}</td><td>{currency.format(item.ds160Price)}</td><td>{currency.format(item.ds160Total)}</td></tr>}
   </>;
 }
