@@ -11,7 +11,11 @@
 .titleBlock h1, .panelHeader h1 { margin: 0 0 8px; font-size: clamp(30px, 4.5vw, 48px); letter-spacing: -.04em; }
 .titleBlock p, .panelHeader p, .card > p { color: #5e7085; line-height: 1.5; margin: 0 0 16px; }
 .panelHeader { padding: 8px 0 22px; }
-.panelHeader > span { color: #52729a; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; }
+.panelHeader { max-width: none; margin: -32px calc(-1 * clamp(18px, 4vw, 56px)) 28px; padding: 17px clamp(22px, 2.5vw, 40px) 18px; background: #fff; border-bottom: 1px solid #e1e6eb; }
+.panelHeader h1 { margin: 4px 0 0; font-size: clamp(24px, 2vw, 30px); letter-spacing: -.025em; }
+.breadcrumb { display: flex; align-items: center; gap: 9px; color: #60758d; font-size: 12px; }
+.breadcrumb span:first-child { color: #718398; }
+.breadcrumb span:last-child { color: #2057b5; }
 .quoteLayout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, .85fr); gap: 20px; align-items: start; }
 .card { min-width: 0; padding: 24px; background: #fff; border: 1px solid #d9e3eb; border-radius: 16px; }
 .managePricing { border-top-color: transparent; margin-top: -1px; }
