@@ -38,6 +38,8 @@
 .moneyInput input::-webkit-inner-spin-button, .moneyInput input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .moneyInput input[type=number] { appearance: textfield; -moz-appearance: textfield; }
 .moneyInput > span:last-child { font-size: 11px; letter-spacing: .02em; }
+.quantityInput { appearance: textfield; -moz-appearance: textfield; }
+.quantityInput::-webkit-inner-spin-button, .quantityInput::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .compactOptions { display: grid; grid-template-columns: minmax(0, 270px); width: min(100%, 270px); align-items: end; gap: 10px; margin-top: 10px; }
 .compactOptions label { width: 100%; min-width: 0; font-size: 12px; }
 .compactOptions label { align-content: start; }

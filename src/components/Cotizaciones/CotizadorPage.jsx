@@ -121,7 +121,6 @@ export default function CotizadorPage({ mode = 'public' }) {
         setLines([{
           id: crypto.randomUUID(), idTransact: firstService?.idTransact ?? '', personas: 1,
           vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '',
-          ds160: false, asesoria: 'ninguna',
         }]);
         if (!serviceResponse?.success) setNotice('No se pudieron cargar los trámites publicados. Intenta recargar la página.');
         else if (manage && !configResponse?.success) setNotice('No se pudo cargar la configuración de tarifas.');
@@ -176,12 +175,6 @@ export default function CotizadorPage({ mode = 'public' }) {
       const effectiveBenefitPrice = manage && passport ? arancelPrice * 0.5 : benefitPrice;
       const arancelDiscount = eligibleCount * Math.max(0, arancelPrice - effectiveBenefitPrice);
       const arancelTotal = regularCount * arancelPrice + eligibleCount * effectiveBenefitPrice;
-      const extraPrices = isUsVisa(item.service) ? {
-        adelantoCitaPrice: Number(item.tarifa?.precioAdelantoCita) || 0,
-        ds160Price: item.line.ds160 ? Number(item.tarifa?.precioDs160) || 0 : 0,
-        asesoriaPrice: item.line.asesoria === 'basica' ? Number(item.tarifa?.precioAsesoriaBasica) || 0
-          : item.line.asesoria === 'avanzada' ? Number(item.tarifa?.precioAsesoriaAvanzada) || 0 : 0,
-      } : { adelantoCitaPrice: 0, ds160Price: 0, asesoriaPrice: 0 };
       return {
         ...item,
         modalidad: item.line.modalidad || 'primeraVez',
@@ -198,11 +191,7 @@ export default function CotizadorPage({ mode = 'public' }) {
         arancelPeople: item.quantity,
         arancelDiscount,
         arancelTotal,
-        ...extraPrices,
-        adelantoCitaTotal: extraPrices.adelantoCitaPrice * item.quantity,
-        ds160Total: extraPrices.ds160Price * item.quantity,
-        asesoriaTotal: extraPrices.asesoriaPrice * item.quantity,
-        extrasTotal: (extraPrices.adelantoCitaPrice + extraPrices.ds160Price + extraPrices.asesoriaPrice) * item.quantity,
+        extrasTotal: 0,
       };
     });
   }, [lines, promociones, serviceById, tariffById, manage]);
@@ -211,7 +200,7 @@ export default function CotizadorPage({ mode = 'public' }) {
   const setTarifa = (idTransact, field, value) => setTarifas((current) => current.map((item) =>
     Number(item.idTransact) === Number(idTransact) ? { ...item, [field]: value } : item));
   const updateLine = (id, changes) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...changes } : line));
-  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: quoteServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '', ds160: false, asesoria: 'ninguna' }]);
+  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: quoteServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '' }]);
 
   const saveConfig = async () => {
     setSaving(true);
@@ -240,9 +229,6 @@ export default function CotizadorPage({ mode = 'public' }) {
     ...quote.filter((item) => item.service).flatMap((item) => [
       `${item.service.name}: ${item.quantity} × ${currency.format(item.servicePrice)}; descuento ${currency.format(item.serviceDiscount)}; subtotal ${currency.format(item.serviceTotal)}`,
       `Arancel ${item.service.name}: ${item.quantity} × ${currency.format(item.arancelPrice)} = ${currency.format(item.arancelTotal)}`,
-      ...(item.adelantoCitaTotal ? [`Adelanto de cita (cargo aparte): ${currency.format(item.adelantoCitaTotal)}`] : []),
-      ...(item.ds160Total ? [`DS-160: ${currency.format(item.ds160Total)}`] : []),
-      ...(item.asesoriaTotal ? [`Asesoría ${item.line.asesoria}: ${currency.format(item.asesoriaTotal)}`] : []),
     ]),
     `Descuentos aplicados: ${currency.format(discount)}`,
     `Total general: ${currency.format(total)}`,
@@ -293,7 +279,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                     <div className={styles.lineHeading}><strong>Servicio {index + 1}</strong>{lines.length > 1 && <button type="button" className={styles.remove} onClick={() => setLines((all) => all.filter((item) => item.id !== line.id))}>Quitar</button>}</div>
                     <div className={styles.lineFields}>
                       <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez', ...(manage ? { precioManual: '', arancelManual: '', personasConBeneficio: '' } : {}) })}><option value="">Selecciona un trámite</option>{quoteServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!manage && !ready}>{item.name}{!manage && !ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
-                      <label>Personas<input type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
+                      <label>Personas<input className={styles.quantityInput} type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
                       <label>Precio del servicio · honorarios JAS (MXN)<div className={styles.moneyInput}><span aria-hidden="true">$</span><input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Precio del servicio en pesos mexicanos" value={manage ? line.precioManual : honorarioFor(tarifa, service, line.modalidad)} readOnly={!manage} onChange={(event) => updateLine(line.id, { precioManual: event.target.value })} /><span aria-hidden="true">MXN</span></div></label>
                     </div>
                     {manage && <div className={styles.manualFields}>
@@ -301,7 +287,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                       {service && isMexPassport(service) && <label>Personas con beneficio SRE del 50%<input type="number" min="0" max={line.personas} placeholder="0" value={line.personasConBeneficio} onChange={(event) => updateLine(line.id, { personasConBeneficio: event.target.value })} /></label>}
                     </div>}
                     {service && isMexPassport(service) && !manage && <div className={styles.compactOptions}><label>Vigencia<select value={line.vigencia || 3} onChange={(event) => updateLine(line.id, { vigencia: Number(event.target.value) })}>{PASSPORT_TERMS.map((term) => <option key={term} value={term}>{term} {term === 1 ? 'año' : 'años'}</option>)}</select><small>1 año solo para menores de 3.</small></label></div>}
-                    {service && isUsVisa(service) && <><div className={styles.compactOptions}><label>Vigencia<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacion">Renovación</option></select></label></div><div className={styles.lineFields}><label className={styles.check}><input type="checkbox" checked={Boolean(line.ds160)} onChange={(event) => updateLine(line.id, { ds160: event.target.checked })} />Agregar llenado DS-160</label><label>Asesoría<select value={line.asesoria || 'ninguna'} onChange={(event) => updateLine(line.id, { asesoria: event.target.value })}><option value="ninguna">Sin asesoría</option><option value="basica">Básica · {currency.format(tarifa?.precioAsesoriaBasica || 0)}</option><option value="avanzada">Avanzada · {currency.format(tarifa?.precioAsesoriaAvanzada || 0)}</option></select></label></div></>}
+                    {service && isUsVisa(service) && <div className={styles.compactOptions}><label>Vigencia<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacion">Renovación</option></select></label></div>}
                     {service && isCanadaVisa(service) && <div className={styles.lineFields}><label>Modalidad<select value={line.modalidad || 'primeraVez'} onChange={(event) => updateLine(line.id, { modalidad: event.target.value })}><option value="primeraVez">Primera vez</option><option value="renovacionBiometria" disabled={!manage && !(Number(tarifa?.precioRenovacionBiometria) > 0 && Number(tarifa?.arancelRenovacionBiometria) > 0)}>Renovación con biométricos</option></select></label></div>}
                   </div>;
                 })}
@@ -315,7 +301,6 @@ export default function CotizadorPage({ mode = 'public' }) {
                     <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.passport && !manage ? ` · Vigencia ${item.vigencia} ${item.vigencia === 1 ? 'año' : 'años'}` : ''}{item.free > 0 ? ` · ${item.free} gratis${item.promoFree > 0 ? `, ${item.promoFree} por promoción` : ''} · descuento −${currency.format(item.serviceDiscount)}` : ''}</small></span>
                     <strong>{currency.format(item.serviceTotal)}</strong>
                   </div>
-                  {isUsVisa(item.service) && item.extrasTotal > 0 && <div className={styles.summaryLine}><span>Cargos adicionales de Visa EE. UU.<small>{item.adelantoCitaTotal > 0 ? 'Adelanto de cita (se cobra aparte)' : ''}{item.ds160Total ? ` · DS-160 ${currency.format(item.ds160Price)} por persona` : ''}{item.asesoriaTotal ? ` · asesoría ${item.line.asesoria}` : ''}</small></span><strong>{currency.format(item.extrasTotal)}</strong></div>}
                   <div className={`${styles.summaryLine} ${styles.summaryArancel}`}>
                     <span>Arancel · {item.service.name}<small>{item.quantity} solicitantes × {currency.format(item.arancelPrice)}{item.passport && item.eligibleCount > 0 ? ` · ${item.eligibleCount} con beneficio SRE · ahorro ${currency.format(item.arancelDiscount)}` : ''}</small></span>
                     <strong>{currency.format(item.arancelTotal)}</strong>
@@ -384,7 +369,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                     <div className={styles.lineHeading}><strong>Servicio {index + 1}</strong>{lines.length > 1 && <button type="button" className={styles.remove} onClick={() => setLines((all) => all.filter((item) => item.id !== line.id))}>Quitar</button>}</div>
                     <div className={styles.lineFields}>
                       <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez' })}><option value="">Selecciona un trámite</option>{quoteServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!ready}>{item.name}{!ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
-                      <label>Personas<input type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
+                      <label>Personas<input className={styles.quantityInput} type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
                       <label>Precio del servicio · honorarios JAS (MXN)<input type="number" min="0" step="0.01" value={honorarioFor(tarifa, service, line.modalidad)} readOnly /></label>
                     </div>
                     {service && isMexPassport(service) && <div className={styles.compactOptions}><label>Vigencia<select value={line.vigencia || 3} onChange={(event) => updateLine(line.id, { vigencia: Number(event.target.value) })}>{PASSPORT_TERMS.map((term) => <option key={term} value={term}>{term} {term === 1 ? 'año' : 'años'}</option>)}</select><small>1 año solo para menores de 3.</small></label></div>}
@@ -402,7 +387,6 @@ export default function CotizadorPage({ mode = 'public' }) {
                     <span>{item.service.name}<small>{item.quantity} × {currency.format(item.servicePrice)}{item.passport ? ` · Vigencia ${item.vigencia} ${item.vigencia === 1 ? 'año' : 'años'}` : ''}{item.free > 0 ? ` · ${item.free} gratis${item.promoFree > 0 ? `, ${item.promoFree} por promoción` : ''} · descuento −${currency.format(item.serviceDiscount)}` : ''}</small></span>
                     <strong>{currency.format(item.serviceTotal)}</strong>
                   </div>
-                  {isUsVisa(item.service) && <div className={styles.summaryLine}><span>Cargos adicionales de Visa EE. UU.<small>Adelanto de cita (se cobra aparte){item.ds160Total ? ` · DS-160 ${currency.format(item.ds160Price)} por persona` : ''}{item.asesoriaTotal ? ` · asesoría ${item.line.asesoria}` : ''}</small></span><strong>{currency.format(item.extrasTotal)}</strong></div>}
                   <div className={`${styles.summaryLine} ${styles.summaryArancel}`}>
                     <span>Arancel · {item.service.name}<small>{item.arancelPeople} de {item.quantity} solicitantes × {currency.format(item.arancelPrice)}{item.arancelPeople < item.quantity ? ` · ${item.quantity - item.arancelPeople} exentos por descuento` : ''}</small></span>
                     <strong>{currency.format(item.arancelTotal)}</strong>
@@ -432,8 +416,5 @@ function FragmentRows({ item, manage = false }) {
   return <>
     <tr><td>{item.service.name}{item.passport && !manage && <small className={styles.printDiscount}>Vigencia: {item.vigencia} {item.vigencia === 1 ? 'año' : 'años'}</small>}{item.serviceDiscount > 0 && <small className={styles.printDiscount}>descuento −{currency.format(item.serviceDiscount)}</small>}</td><td>{item.quantity}</td><td>{currency.format(item.servicePrice)}</td><td>{item.serviceSubtotal - item.serviceDiscount > 0 ? currency.format(item.serviceSubtotal - item.serviceDiscount) : currency.format(0)}</td></tr>
     <tr className={styles.printArancel}><td>Arancel · {item.service.name}{item.arancelDiscount > 0 && <small className={styles.printDiscount}>Beneficio SRE −{currency.format(item.arancelDiscount)}</small>}</td><td>{item.arancelPeople}</td><td>{currency.format(item.arancelPrice)}</td><td>{currency.format(item.arancelTotal)}</td></tr>
-    {item.adelantoCitaTotal > 0 && <tr><td>Adelanto de cita (cargo aparte)</td><td>{item.quantity}</td><td>{currency.format(item.adelantoCitaPrice)}</td><td>{currency.format(item.adelantoCitaTotal)}</td></tr>}
-    {item.ds160Total > 0 && <tr><td>Llenado DS-160</td><td>{item.quantity}</td><td>{currency.format(item.ds160Price)}</td><td>{currency.format(item.ds160Total)}</td></tr>}
-    {item.asesoriaTotal > 0 && <tr><td>Asesoría {item.line.asesoria}</td><td>{item.quantity}</td><td>{currency.format(item.asesoriaPrice)}</td><td>{currency.format(item.asesoriaTotal)}</td></tr>}
   </>;
 }
