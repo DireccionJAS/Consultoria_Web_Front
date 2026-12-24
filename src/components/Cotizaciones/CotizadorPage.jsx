@@ -117,7 +117,7 @@ export default function CotizadorPage({ mode = 'public' }) {
           publicServices.find((service) => Number(service.idTransact) === Number(tarifa.idTransact)));
         const firstConfigured = quoteServices.find((service) => configuredIds.has(Number(service?.idTransact))
           && tarifaListaParaPublicar(service, combined.find((tarifa) => Number(tarifa.idTransact) === Number(service.idTransact))));
-        const firstService = manage ? quoteServices[0] : firstConfigured;
+        const firstService = manage ? publicServices[0] : firstConfigured;
         setLines([{
           id: crypto.randomUUID(), idTransact: firstService?.idTransact ?? '', personas: 1,
           vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '',
@@ -136,6 +136,7 @@ export default function CotizadorPage({ mode = 'public' }) {
   const serviceById = useMemo(() => new Map(services.map((service) => [Number(service.idTransact), service])), [services]);
   const managedServices = useMemo(() => services.filter(isQuoteService), [services]);
   const quoteServices = useMemo(() => services.filter((service) => isQuoteService(service) && tariffById.get(Number(service.idTransact))?.cotizable), [services, tariffById]);
+  const availableServices = manage ? services : quoteServices;
   const tarifaPublicaLista = (service) => tarifaListaParaPublicar(service, tariffById.get(Number(service?.idTransact)));
   const hasConfiguredPublicTarifas = quoteServices.some((service) => tarifasConfiguradas.has(Number(service.idTransact)) && tarifaPublicaLista(service));
 
@@ -200,7 +201,7 @@ export default function CotizadorPage({ mode = 'public' }) {
   const setTarifa = (idTransact, field, value) => setTarifas((current) => current.map((item) =>
     Number(item.idTransact) === Number(idTransact) ? { ...item, [field]: value } : item));
   const updateLine = (id, changes) => setLines((current) => current.map((line) => line.id === id ? { ...line, ...changes } : line));
-  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: quoteServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '' }]);
+  const addLine = () => setLines((current) => [...current, { id: crypto.randomUUID(), idTransact: availableServices[0]?.idTransact ?? '', personas: 1, vigencia: 3, modalidad: 'primeraVez', personasConBeneficio: '', precioManual: '', arancelManual: '' }]);
 
   const saveConfig = async () => {
     setSaving(true);
@@ -278,7 +279,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                   return <div className={styles.quoteLine} key={line.id}>
                     <div className={styles.lineHeading}><strong>Servicio {index + 1}</strong>{lines.length > 1 && <button type="button" className={styles.remove} onClick={() => setLines((all) => all.filter((item) => item.id !== line.id))}>Quitar</button>}</div>
                     <div className={styles.lineFields}>
-                      <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez', ...(manage ? { precioManual: '', arancelManual: '', personasConBeneficio: '' } : {}) })}><option value="">Selecciona un trámite</option>{quoteServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!manage && !ready}>{item.name}{!manage && !ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
+                      <label>Trámite<select value={line.idTransact} onChange={(event) => updateLine(line.id, { idTransact: Number(event.target.value), modalidad: 'primeraVez', ...(manage ? { precioManual: '', arancelManual: '', personasConBeneficio: '' } : {}) })}><option value="">Selecciona un trámite</option>{availableServices.map((item) => { const ready = tarifasConfiguradas.has(Number(item.idTransact)) && tarifaPublicaLista(item); return <option key={item.idTransact} value={item.idTransact} disabled={!manage && !ready}>{item.name}{!manage && !ready ? ' · tarifa pendiente' : ''}</option>; })}</select></label>
                       <label>Personas<input className={styles.quantityInput} type="number" min="1" value={line.personas} onChange={(event) => updateLine(line.id, { personas: event.target.value })} /></label>
                       <label>Precio del servicio · honorarios JAS (MXN)<div className={styles.moneyInput}><span aria-hidden="true">$</span><input type="number" min="0" step="0.01" inputMode="decimal" aria-label="Precio del servicio en pesos mexicanos" value={manage ? line.precioManual : honorarioFor(tarifa, service, line.modalidad)} readOnly={!manage} onChange={(event) => updateLine(line.id, { precioManual: event.target.value })} /><span aria-hidden="true">MXN</span></div></label>
                     </div>
@@ -292,7 +293,7 @@ export default function CotizadorPage({ mode = 'public' }) {
                   </div>;
                 })}
                 {quote.some((item) => item.service) && <section className={styles.arancelBox}><h3>Arancel por servicio</h3>{quote.filter((item) => item.service).map((item) => <div className={styles.arancelLine} key={item.line.id}><span>{item.service.name}<small>{item.quantity} persona(s) × {currency.format(item.arancelPrice)}{manage && item.passport && item.eligibleCount > 0 ? ` · ${item.eligibleCount} con beneficio SRE` : ''}</small></span><strong>{currency.format(item.arancelTotal)}</strong></div>)}</section>}
-                <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!quoteServices.length}>＋ Agregar servicio</button></div>
+                <div className={styles.actions}><button type="button" className={styles.primary} onClick={addLine} disabled={!availableServices.length}>＋ Agregar servicio</button></div>
               </section>
               <section className={`${styles.card} ${styles.summary}`}>
                 <h2>Presupuesto</h2>
