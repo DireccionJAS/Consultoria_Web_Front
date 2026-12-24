@@ -29,8 +29,8 @@
 .lineFields { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(95px, .55fr) minmax(140px, .8fr); gap: 12px; }
 .lineFields label { min-width: 0; }
 .lineFields input[readonly] { background: #f8fafc; }
-.manualFields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 12px; }
-.manualFields label { flex: 0 1 270px; min-width: 0; }
+.manualFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 552px); align-items: end; gap: 12px; margin-top: 12px; }
+.manualFields label { min-width: 0; }
 .compactOptions { display: grid; grid-template-columns: minmax(0, 270px); width: min(100%, 270px); align-items: end; gap: 10px; margin-top: 10px; }
 .compactOptions label { width: 100%; min-width: 0; font-size: 12px; }
 .compactOptions label { align-content: start; }
